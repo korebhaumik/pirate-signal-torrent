@@ -41,13 +41,7 @@ pub(super) fn speed_status(stats: BufferStats) -> (&'static str, Color32) {
 }
 
 impl TorrentApp {
-    pub(super) fn player_screen(
-        &mut self,
-        ctx: &Context,
-        frame: &eframe::Frame,
-        snapshot: &Snapshot,
-        p: Palette,
-    ) -> bool {
+    pub(super) fn player_screen(&mut self, ctx: &Context, snapshot: &Snapshot, p: Palette) -> bool {
         let Some(monitor) = self.monitor.as_mut() else {
             return false;
         };
@@ -71,7 +65,7 @@ impl TorrentApp {
             return false;
         }
         let state = *monitor.updates.borrow();
-        match monitor.screen.show(ctx, frame, file, state, p) {
+        match monitor.screen.show(ctx, file, state, p) {
             cinema::View::Hidden => false,
             cinema::View::Open => true,
             cinema::View::Closed => {

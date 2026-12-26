@@ -223,7 +223,7 @@ impl eframe::App for TorrentApp {
         }
         self.search_if_due(ctx);
         let snapshot = self.engine.snapshot();
-        if self.player_screen(ctx, _frame, &snapshot, p) {
+        if self.player_screen(ctx, &snapshot, p) {
             ctx.request_repaint_after(Duration::from_millis(100));
             return;
         }

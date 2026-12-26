@@ -35,11 +35,22 @@ jobs:
           Join-Path $env:ProgramFiles 'NASM' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Verify NASM is on PATH
         run: nasm -v
+      - name: Cache the bundled FFmpeg
+        uses: actions/cache@v5
+        with:
+          path: .tools/ffmpeg
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+      - name: Build FFmpeg if it is not cached
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\pacman.exe -S --needed --noconfirm make diffutils
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot install the FFmpeg build tools.' }
+          ./scripts/build-ffmpeg.ps1
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --locked --target x86_64-pc-windows-msvc --all-targets -- -D warnings
-      - name: Test (including local peer transfer and restart recovery)
+      - name: Test (including video playback, local peer transfer and restart recovery)
         run: cargo test --locked --target x86_64-pc-windows-msvc -- --test-threads=1
       - name: Package Windows x64
         run: ./scripts/build-windows.ps1 release

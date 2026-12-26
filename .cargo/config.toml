@@ -1,3 +1,7 @@
+[env]
+# Where scripts/build-ffmpeg.sh leaves the player's libraries.
+FFMPEG_DIR = { value = ".tools/ffmpeg", relative = true }
+
 [target.x86_64-pc-windows-msvc]
 # Ship a portable executable without requiring a Visual C++ runtime install.
 rustflags = ["-C", "target-feature=+crt-static"]

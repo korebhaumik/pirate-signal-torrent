@@ -4612,7 +4612,6 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "open",
  "rand 0.9.5",
- "raw-window-handle",
  "regex",
  "reqwest",
  "rfd",
@@ -4625,7 +4624,6 @@ dependencies = [
  "ttf-parser",
  "url",
  "windows",
- "windows-core 0.61.2",
  "windows-sys 0.61.2",
  "winresource",
 ]

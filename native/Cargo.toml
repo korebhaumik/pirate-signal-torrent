@@ -10,6 +10,8 @@ anyhow = "1"
 arboard = { version = "3", default-features = false }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 directories = "6"
+# Links the trimmed static FFmpeg built by scripts/build-ffmpeg.sh.
+ffmpeg-sys-next = { version = "=9.1.1", default-features = false, features = ["avcodec", "avformat", "swresample", "swscale", "static"] }
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "persistence", "accesskit"] }
 fs2 = "0.4"
 futures = "0.3"
@@ -19,7 +21,6 @@ httparse = "1"
 librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls"] }
 open = "5"
 rand = "0.9"
-raw-window-handle = "0.6"
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 rfd = "0.15"
@@ -32,14 +33,11 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# Links the trimmed static FFmpeg built by scripts/build-ffmpeg.sh.
-ffmpeg-sys-next = { version = "=9.1.1", default-features = false, features = ["avcodec", "avformat", "swresample", "swscale", "static"] }
 objc2 = "0.6"
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSObject", "NSProcessInfo", "NSString"] }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61.3", features = ["Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi"] }
-windows-core = "0.61"
+windows = { version = "0.61.3", features = ["Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_Security", "Win32_System_Com_StructuredStorage", "Win32_System_Power", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_WindowsAndMessaging"] }
 windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [build-dependencies]

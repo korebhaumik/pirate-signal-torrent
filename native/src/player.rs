@@ -1,20 +1,12 @@
 //! Video plays inside the eframe window from a loopback URL supplied by the
-//! torrent worker. macOS decodes with the bundled FFmpeg on background threads
-//! and Windows uses Media Foundation. Only the UI thread owns a `Player`.
-#[cfg(target_os = "macos")]
+//! torrent worker. The bundled FFmpeg decodes on background threads. Only the
+//! UI thread owns a `Player`.
 mod audio;
-#[cfg(target_os = "macos")]
-mod macos;
-#[cfg(target_os = "macos")]
+mod awake;
 mod media;
-#[cfg(target_os = "macos")]
 mod playback;
-#[cfg(target_os = "macos")]
-pub(crate) use macos::Player;
-#[cfg(windows)]
-mod win;
-#[cfg(windows)]
-pub(crate) use win::Player;
+mod view;
+pub(crate) use view::Player;
 
 #[derive(Default)]
 pub(crate) struct Timeline {

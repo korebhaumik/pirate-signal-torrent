@@ -19,29 +19,29 @@ automatically. For a season or a pack, choose **Play** beside the episode you
 want. You can also open torrent details and choose **Stream** beside a video
 under Files. Resume paused downloads first.
 
-Video plays inside Torrent Desktop. On macOS the app bundles its own decoders,
-so no separate player or codec pack is needed:
+Video plays inside Torrent Desktop. The app bundles its own decoders on macOS
+and Windows, so no separate player or codec pack is needed:
 
 - **Files:** MKV, WebM, MP4, MOV, AVI, WMV, TS, M2TS, and MPEG.
 - **Video:** H.264, HEVC, AV1, VP9, VP8, MPEG-1/2/4 (including Xvid and DivX),
   WMV, VC-1, and Theora, with 10-bit color. HDR10 and HLG are converted to
-  standard brightness. H.264, HEVC, and VP9 use the Mac's video hardware.
+  standard brightness. H.264, HEVC, and VP9 use video hardware
+  when the Mac or PC supports it.
 - **Audio:** AAC, AC-3, E-AC-3, DTS, TrueHD, FLAC, ALAC, Opus, Vorbis, MP3, WMA,
   and PCM, mixed to stereo.
 
 The player uses the file's default audio track and does not show subtitles yet.
 Dolby Vision files without an HDR10 layer play with wrong colors.
 
-Windows uses Media Foundation, where MKV and other formats depend on the codecs
-installed on the PC. If a file cannot be decoded, you can opt to open the same
-stream in an installed external player.
+If a file cannot be decoded, you can opt to open the same stream in an installed
+external player.
 
 **Red** on the seek bar shows elapsed video. **Green** marks time ranges
 loaded by the player, including separate ranges after a seek. The buffered
 seconds count stops at the first gap ahead of the playhead. Click or drag
 to seek. Press **Space** to pause or resume, **← / →** to jump 10 seconds,
 **M** to mute and **F** for fullscreen. **Esc** leaves fullscreen or returns
-to the library. On macOS, fullscreen shows only the video; move the mouse or
+to the library. Fullscreen shows only the video; move the mouse or
 press **Tab** to bring the controls back for two seconds. Playback continues in the background until you close the player
 with **×**. Select the play icon in the stream monitor to return to the video.
 
@@ -92,9 +92,16 @@ The current build targets Apple Silicon. The app is locally signed, but not nota
 ### Windows (x64)
 
 Build on Windows with Rust's `x86_64-pc-windows-msvc` toolchain and Visual Studio
-Build Tools with **Desktop development with C++** (including the Windows SDK),
-and [NASM](https://www.nasm.us/) on `PATH` for the TLS dependency's assembly code.
-From the repository root in PowerShell (check `nasm -v` before building):
+Build Tools with **Desktop development with C++** (including the Windows SDK).
+The video player and TLS dependencies also need:
+
+- [NASM](https://www.nasm.us/) and Python 3.10 or later on `PATH`.
+- [LLVM](https://releases.llvm.org) for the FFmpeg bindings (`winget install LLVM.LLVM`).
+- [MSYS2](https://www.msys2.org) in `C:\msys64`, or set `MSYS2_ROOT`. In its shell,
+  run `pacman -S make diffutils`.
+
+The first build compiles FFmpeg, dav1d, and zlib into `.tools/ffmpeg`, which takes
+several minutes. From the repository root in PowerShell (check `nasm -v` first):
 
 ```powershell
 rustup target add x86_64-pc-windows-msvc
@@ -132,7 +139,8 @@ Preferences also supports importing a legacy WebTorrent `.state.json` session.
 ./scripts/cargo.sh test -- --test-threads=1
 ```
 
-On Windows use `cargo run` and `cargo test --locked -- --test-threads=1` directly.
+On Windows run `.\scripts\build-ffmpeg.ps1` once, then use `cargo run` and
+`cargo test --locked -- --test-threads=1` directly.
 Set `TORRENT_DATA_DIR` to an isolated folder when testing the UI on either platform.
 
 See [AGENTS.md](AGENTS.md) for architecture and contribution guidelines,

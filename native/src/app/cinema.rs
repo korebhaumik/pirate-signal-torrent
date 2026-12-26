@@ -1,6 +1,5 @@
 use super::*;
 use crate::player::{Player, Timeline};
-use raw_window_handle::HasWindowHandle;
 use tokio::sync::oneshot;
 
 /// How long fullscreen controls stay after the last mouse movement.
@@ -66,12 +65,10 @@ impl Screen {
     pub(super) fn show(
         &mut self,
         ctx: &Context,
-        frame: &eframe::Frame,
         file: &TorrentFile,
         state: StreamStatus,
         p: Palette,
     ) -> View {
-        #[cfg(target_os = "macos")]
         if let Some(player) = &mut self.player {
             let playing = player.timeline().is_ok_and(|t| !t.paused);
             player.sync_power(playing && !self.hidden);
@@ -83,11 +80,7 @@ impl Screen {
             let Ok(url) = self.endpoint.try_recv() else {
                 return View::Hidden;
             };
-            let opened = frame
-                .window_handle()
-                .map_err(anyhow::Error::from)
-                .and_then(|handle| Player::new(handle, &url));
-            match opened {
+            match Player::new(&url) {
                 Ok(player) => self.player = Some(player),
                 Err(e) => self.error = Some(e.to_string()),
             }
@@ -101,13 +94,11 @@ impl Screen {
         let mut close = false;
         let mut toggle_full =
             (escape && full) || ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F));
-        // Only the macOS player can draw controls over the picture.
-        let overlay = cfg!(target_os = "macos") && full && self.player.is_some();
+        let overlay = full && self.player.is_some();
         let bars = !overlay || self.reveal.update(ctx) || self.drag.is_some();
         if !bars {
             ctx.set_cursor_icon(CursorIcon::None);
         }
-        #[cfg(target_os = "macos")]
         if overlay && let Some(player) = &mut self.player {
             // Panels share this layer, so they appear above the picture.
             let painter = ctx.layer_painter(LayerId::background());
@@ -166,10 +157,6 @@ impl Screen {
             if close {
                 return View::Closed;
             }
-            #[cfg(windows)]
-            if let Some(player) = &self.player {
-                let _ = player.place(None);
-            }
             self.hidden = true;
             self.drag = None;
             return View::Hidden;
@@ -193,7 +180,6 @@ impl Screen {
                         )
                         .show(ctx, |ui| {
                             edge_rule(ui, ui.max_rect().top() - 13.0, p);
-                            #[cfg(target_os = "macos")]
                             if let Some(notice) = player.notice() {
                                 muted(ui, notice, p);
                             }
@@ -211,7 +197,6 @@ impl Screen {
                 }
                 actions.apply(player, &timeline, self.volume, &mut self.muted)?;
                 // A paused seek still has to show its picture.
-                #[cfg(target_os = "macos")]
                 if !timeline.paused || timeline.waiting {
                     ctx.request_repaint_after(Duration::from_millis(12));
                 }
@@ -221,22 +206,9 @@ impl Screen {
                 CentralPanel::default()
                     .frame(Frame::new().fill(Color32::BLACK))
                     .show(ctx, |ui| {
-                        #[cfg(target_os = "macos")]
-                        {
-                            player.paint(ui.painter(), ui.max_rect());
-                            Ok(())
-                        }
-                        #[cfg(windows)]
-                        {
-                            let area = ui.max_rect();
-                            let scale = ctx.pixels_per_point();
-                            player.place(Some(
-                                [area.left(), area.top(), area.width(), area.height()]
-                                    .map(|v| (v * scale).round() as i32),
-                            ))
-                        }
-                    })
-                    .inner
+                        player.paint(ui.painter(), ui.max_rect());
+                    });
+                Ok(())
             });
             if let Err(error) = result {
                 self.error = Some(error.to_string());
