@@ -13,7 +13,15 @@ use std::{
 // The bindings link FFmpeg itself; these are the libraries it was built with.
 #[link(name = "dav1d", kind = "static")]
 unsafe extern "C" {}
-#[link(name = "z")]
+#[cfg_attr(windows, link(name = "z", kind = "static"))]
+#[cfg_attr(not(windows), link(name = "z"))]
+unsafe extern "C" {}
+#[cfg(windows)]
+#[link(name = "bcrypt")]
+#[link(name = "ole32")]
+#[link(name = "user32")]
+#[link(name = "uuid")]
+#[link(name = "ws2_32")]
 unsafe extern "C" {}
 
 // The bindings omit libavutil/mastering_display_metadata.h.
@@ -36,6 +44,18 @@ pub(super) const RATE: f64 = 48_000.0;
 const MAX_SIDE: f64 = 4096.0;
 /// Tone mapping costs more per pixel. This keeps 4K HDR within its frame time.
 const MAX_HDR_SIDE: f64 = 2560.0;
+
+/// The system's video decoding hardware, and the format of its pictures.
+#[cfg(target_os = "macos")]
+const HARDWARE: (AVHWDeviceType, AVPixelFormat) = (
+    AVHWDeviceType::AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+    AVPixelFormat::AV_PIX_FMT_VIDEOTOOLBOX,
+);
+#[cfg(windows)]
+const HARDWARE: (AVHWDeviceType, AVPixelFormat) = (
+    AVHWDeviceType::AV_HWDEVICE_TYPE_D3D11VA,
+    AVPixelFormat::AV_PIX_FMT_D3D11,
+);
 
 type Interrupt = Box<dyn Fn() -> bool + Send>;
 
@@ -305,7 +325,7 @@ unsafe extern "C" fn pick_format(
     unsafe {
         let mut format = formats;
         while *format != AVPixelFormat::AV_PIX_FMT_NONE {
-            if *format == AVPixelFormat::AV_PIX_FMT_VIDEOTOOLBOX {
+            if *format == HARDWARE.1 {
                 return *format;
             }
             format = format.add(1);
@@ -348,7 +368,7 @@ impl Decoder {
                 // Without a hardware device the software decoder is used.
                 av_hwdevice_ctx_create(
                     &mut (*context).hw_device_ctx,
-                    AVHWDeviceType::AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+                    HARDWARE.0,
                     null(),
                     null_mut(),
                     0,
@@ -480,11 +500,14 @@ impl Scaler {
         unsafe {
             let mut source = decoder.frame.0;
             let mapped = Frame::new()?;
-            if (*source).format == AVPixelFormat::AV_PIX_FMT_VIDEOTOOLBOX as c_int {
-                check(
-                    av_hwframe_map(mapped.0, source, AV_HWFRAME_MAP_READ as c_int),
-                    "Cannot read a decoded picture",
-                )?;
+            if (*source).format == HARDWARE.1 as c_int {
+                // FFmpeg cannot map Direct3D pictures, so those are copied.
+                let code = if cfg!(windows) {
+                    av_hwframe_transfer_data(mapped.0, source, 0)
+                } else {
+                    av_hwframe_map(mapped.0, source, AV_HWFRAME_MAP_READ as c_int)
+                };
+                check(code, "Cannot read a decoded picture")?;
                 check(
                     av_frame_copy_props(mapped.0, source),
                     "Cannot read a picture",

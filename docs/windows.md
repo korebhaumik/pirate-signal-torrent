@@ -11,10 +11,13 @@ Install stable Rust, Visual Studio C++ Build Tools with the Windows SDK, and
 [NASM](https://www.nasm.us/). Add NASM's installation directory (normally
 `C:\Program Files\NASM`) to `PATH` and restart PowerShell. The TLS dependency
 `aws-lc-sys` compiles x64 assembly with NASM in both debug and release builds.
+The video player also needs Python 3.10 or later, LLVM, and MSYS2 with `make` and
+`diffutils`, as listed in the README. `build-ffmpeg.ps1` compiles its libraries once.
 From the repository root in PowerShell:
 
 ```powershell
 nasm -v
+.\scripts\build-ffmpeg.ps1
 rustup target add x86_64-pc-windows-msvc
 cargo fmt --all -- --check
 cargo clippy --locked --target x86_64-pc-windows-msvc --all-targets -- -D warnings
@@ -75,6 +78,9 @@ framework window state; downloads still use the configured download location.
   with spaces, Unicode, and commas.
 - Download from a controlled local peer; pause, close, restart, and resume.
   Check multi-file parent folders and per-torrent download destinations.
+- Stream an MKV with AC-3 or DTS sound and a 10-bit HEVC file. Check sound and lip
+  sync, seeking, buffering, fullscreen with F and Esc, and switching the default
+  sound device or unplugging headphones during playback.
 - Remove one torrent while keeping files, then remove another with file deletion.
   Verify unrelated files remain. Import a disposable legacy `.state.json` session.
 - Change settings twice and restart to verify replacement of existing JSON.

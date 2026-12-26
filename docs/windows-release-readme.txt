@@ -8,6 +8,9 @@ Add a magnet link or choose/drag a .torrent file into the app.
 Ctrl+K: Add torrent    Ctrl+O: Choose file    Ctrl+F: Search
 Ctrl+,: Preferences   Ctrl+Enter: Submit    Esc: Close dialog
 
+Choose Stream on a video to watch it while it downloads. Decoders are included,
+so no codec pack is needed. Their licenses are in the Licenses folder.
+
 Downloads default to your Downloads\Torrent folder. Change this in Preferences.
 Settings and session metadata live under %LOCALAPPDATA%\Torrent Desktop\data.
 The ZIP is portable; settings and downloads are stored separately from the EXE.

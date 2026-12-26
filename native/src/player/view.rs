@@ -1,30 +1,7 @@
-use super::{Timeline, audio::Output, playback::Shared};
+use super::{Timeline, audio, awake::Awake, playback::Shared};
 use anyhow::{Result, bail};
 use eframe::egui::{self, Color32, ImageData, TextureHandle, TextureOptions};
-use objc2::{rc::Retained, runtime::ProtocolObject};
-use objc2_foundation::{NSActivityOptions, NSObjectProtocol, NSProcessInfo, ns_string};
-use raw_window_handle::WindowHandle;
 use std::sync::Arc;
-
-/// Keeps the display awake while a video plays.
-struct Awake(Retained<ProtocolObject<dyn NSObjectProtocol>>);
-
-impl Awake {
-    fn new() -> Self {
-        let options =
-            NSActivityOptions::UserInitiated | NSActivityOptions::IdleDisplaySleepDisabled;
-        Self(
-            NSProcessInfo::processInfo()
-                .beginActivityWithOptions_reason(options, ns_string!("Playing video")),
-        )
-    }
-}
-impl Drop for Awake {
-    fn drop(&mut self) {
-        // SAFETY: the token came from beginActivityWithOptions and ends once.
-        unsafe { NSProcessInfo::processInfo().endActivity(&self.0) }
-    }
-}
 
 pub(crate) struct Player {
     shared: Arc<Shared>,
@@ -35,8 +12,8 @@ pub(crate) struct Player {
 }
 
 impl Player {
-    pub fn new(_handle: WindowHandle<'_>, url: &str) -> Result<Self> {
-        let shared = Shared::start(url, |fill| Ok(Box::new(Output::open(fill)?)))?;
+    pub fn new(url: &str) -> Result<Self> {
+        let shared = Shared::start(url, audio::open)?;
         Ok(Self {
             shared,
             texture: None,

@@ -28,7 +28,7 @@ pub(crate) fn reduce_motion() -> bool {
                 SPI_GETCLIENTAREAANIMATION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
                 SystemParametersInfoW,
             };
-            let mut animate = windows_core::BOOL(1);
+            let mut animate = windows::core::BOOL(1);
             // SAFETY: this action writes one BOOL to the pointer it receives.
             let read = unsafe {
                 SystemParametersInfoW(
