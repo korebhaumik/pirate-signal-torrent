@@ -96,7 +96,7 @@ if [[ $windows ]]; then
   mv "$prefix/lib/libdav1d.a" "$prefix/lib/dav1d.lib"
   # macOS includes zlib. Matroska and QuickTime files can use it for headers.
   fetch "https://github.com/madler/zlib/releases/download/v$zlib/zlib-$zlib.tar.xz" "$zlib_sha" zlib
-  (cd "$work/zlib" && cl -nologo -c -O2 -MT ./*.c && lib -nologo "-out:$prefix/lib/z.lib" ./*.obj &&
+  (cd "$work/zlib" && cl -nologo -c -O2 -MT ./*.c && lib -nologo "-out:$prefix/lib/zlib.lib" ./*.obj &&
     cp zlib.h zconf.h "$prefix/include/") > "$work/log" || { cat "$work/log" >&2; exit 1; }
   platform=(--toolchain=msvc --target-os=win64 --arch=x86_64
     --extra-cflags="-MT -I$prefix/include" --extra-ldflags="-libpath:$prefix/lib"
@@ -131,12 +131,6 @@ pcm=pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_f32le,pcm_blura
   tail -n 60 "$work/log" >&2
   exit 1
 }
-if [[ $windows ]]; then
-  # Rust looks for static libraries under their Windows names.
-  for name in avcodec avformat avutil swresample swscale; do
-    mv "$prefix/lib/lib$name.a" "$prefix/lib/$name.lib"
-  done
-fi
 
 # Licenses ship with the app, as the LGPL and BSD terms require.
 mkdir "$prefix/licenses"

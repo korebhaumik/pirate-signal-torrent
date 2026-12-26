@@ -13,7 +13,7 @@ use std::{
 // The bindings link FFmpeg itself; these are the libraries it was built with.
 #[link(name = "dav1d", kind = "static")]
 unsafe extern "C" {}
-#[cfg_attr(windows, link(name = "z", kind = "static"))]
+#[cfg_attr(windows, link(name = "zlib", kind = "static"))]
 #[cfg_attr(not(windows), link(name = "z"))]
 unsafe extern "C" {}
 #[cfg(windows)]
