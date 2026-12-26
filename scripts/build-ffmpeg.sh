@@ -126,7 +126,9 @@ pcm=pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_f32le,pcm_blura
     --enable-parser=h264,hevc,av1,vp8,vp9,mpegvideo,mpeg4video,vc1,aac,aac_latm,ac3,dca,mlp,mpegaudio,flac,opus,vorbis &&
     make -j"$jobs" install
 ) > "$work/log" 2>&1 || {
-  tail -60 "$work/log" "$work/ffmpeg/ffbuild/config.log" >&2
+  tail -n 60 "$work/ffmpeg/ffbuild/config.log" >&2 || true
+  grep -iE -A 3 'error|fatal' "$work/log" | head -n 60 >&2 || true
+  tail -n 60 "$work/log" >&2
   exit 1
 }
 if [[ $windows ]]; then
