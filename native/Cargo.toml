@@ -1,6 +1,6 @@
 [package]
 name = "torrent-desktop"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2024"
 description = "Standalone native macOS and Windows torrent client"
 license = "MIT"
