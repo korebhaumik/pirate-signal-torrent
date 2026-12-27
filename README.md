@@ -84,3 +84,8 @@ the folder in Preferences.
 
 Start with [AGENTS.md](AGENTS.md) for working rules and checks, then
 [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
+
+## License
+
+[MIT](LICENSE). The bundled video libraries and fonts keep their own licenses, which ship with
+each download.
