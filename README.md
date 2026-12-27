@@ -7,7 +7,7 @@
 **Find it, download it, and watch it before it finishes.**<br>
 The native torrent client of the [Pirate Signal](https://github.com/korebhaumik/pirate-signal) suite, for macOS and Windows.
 
-[Download](../../releases) ·
+[Download](https://github.com/korebhaumik/pirate-signal-torrent/releases) ·
 [Build](#build-from-source) ·
 [Playback guide](docs/playback.md) ·
 [Architecture](ARCHITECTURE.md) ·
@@ -44,7 +44,7 @@ Look through Pirate Bay, YTS, TV shows, and FitGirl together, ranked by how well
 ## Get it
 
 Download the ZIP for macOS (Apple Silicon) or Windows 10/11 (x64) from
-[Releases](../../releases). The builds are not notarized
+[Releases](https://github.com/korebhaumik/pirate-signal-torrent/releases). The builds are not notarized
 or signed by a known publisher, so your system may ask you to confirm the first launch.
 Releases can be older than `main`; build from source for the newest features.
 
