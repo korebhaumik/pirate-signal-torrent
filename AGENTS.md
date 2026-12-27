@@ -1,81 +1,66 @@
-# Working on Torrent Desktop
+# Working on Pirate Signal Torrent
 
-This repository is a standalone Rust macOS application. Preserve its existing UI,
-keyboard behavior, accessibility, and torrent/session semantics unless the task
-explicitly changes them. Read `README.md` and the relevant source and tests before
-editing. Use a feature branch; do not commit or push directly to `main`.
+A standalone Rust torrent client for macOS and Windows. Preserve its UI, keyboard behavior,
+accessibility, and torrent and session semantics unless the task changes them. User
+instructions take precedence over this file.
 
-## Architecture and ownership
+Read before editing:
 
-- `native/src/main.rs`: process startup, native window/icon, and diagnostic CLI.
-- `native/src/app.rs`: UI state, navigation, and frame updates. `app/shell.rs` owns
-  the header, ticker, status deck, and footer; `app/library.rs` and `app/discover.rs`
-  the two pages; `app/dialogs.rs` Add, Remove, and Preferences; `app/details.rs` drawers.
-- `native/src/design.rs`: shared colors, typography, accessible controls, and layout.
-  `design/receiver.rs` draws the Pirate Signal parts (logo, dial, snow, test cards)
-  and `design/icons.rs` the icons. The look follows the Pirate Signal site; light is
-  the same system inverted. Reuse these controls rather than creating competing
-  visual systems, and animate only when focused and reduced motion is off.
-- `native/src/engine.rs`: torrent worker, commands, lifecycle, metadata, and recovery.
-  UI code sends commands and reads immutable snapshots; it must not own torrent
-  handles or hold engine locks while rendering.
-- `native/src/search.rs`: HTTP orchestration, mirrors, timeouts, and provider errors.
-  `search/parsing.rs` handles pure normalization; `search/cache.rs` bounds cache memory.
-  `search/matching.rs` words queries for providers and filters and ranks results.
-- `native/src/player.rs`: the built-in video player used by `app/cinema.rs`.
-  `player/media.rs` owns all FFmpeg pointers, `player/playback.rs` the reader and
-  decoder threads, clock, and buffering, `player/view.rs` the picture, and
-  `player/audio/` the sound device of each platform. `scripts/build-ffmpeg.sh` builds
-  FFmpeg for both. Keep it LGPL-only and limited to the loopback HTTP protocol.
-- `native/src/model.rs`: shared data and pure presentation calculations.
-  `native/src/config.rs`: paths, settings, exclusive session lock, atomic persistence.
-- `native/tests/`: integration tests using temporary data and local peers.
-  `postman/` and `scripts/check-search.py`: deterministic search HTTP fixtures.
+- [ARCHITECTURE.md](ARCHITECTURE.md): modules, threads, data flow, and saved files.
+- [DESIGN.md](DESIGN.md): required for any visible change.
+- The relevant source and tests.
 
-Keep dependencies pointing from UI/engine/search toward model/config, not back into
-the UI. Use small concrete functions and types with clear owners. Split modules by
-responsibility when they become hard to navigate; avoid speculative frameworks,
-generic wrappers, and global mutable services. Restrict visibility to the narrowest
-scope that works. Comments should explain invariants or non-obvious decisions.
+Update these files in the same change when you alter what they describe.
+
+## Code
+
+- Dependencies point from UI, engine, and search toward `model` and `config`, never back
+  into the UI.
+- UI code sends commands and reads immutable snapshots. It must not own torrent handles or
+  hold engine locks while rendering.
+- `player/media.rs` owns every FFmpeg pointer. Keep FFmpeg LGPL-only and limited to the
+  loopback HTTP protocol.
+- Reuse the controls in `design.rs` instead of creating a competing visual system.
+- Use small concrete functions and types with clear owners. Split modules by responsibility
+  when they become hard to navigate. Avoid speculative frameworks, generic wrappers, and
+  global mutable services.
+- Restrict visibility to the narrowest scope that works. Comments explain invariants or
+  non-obvious decisions.
+- Keep application runtime code in Rust. `scripts/make-icon.swift` only generates build assets.
 
 ## Behavior and data contracts
 
 - Keep network, torrent work, and response parsing off the UI thread. Bound network
   responses, timeouts, concurrency, and caches. Reuse clients and compiled regexes.
-- Cancel obsolete searches and discard stale responses. Do not clone the entire
-  library or file list on each frame. Preserve snapshot consistency.
-- Keep saved JSON fields compatible, including serde defaults. Write atomically,
-  preserve unreadable originals, and retain per-torrent destinations and metadata.
-- Paused torrents, restart recovery, multi-file parent folders, legacy session
-  import, and remove-with/without-files are supported contracts, not dead code.
-- Delete only files belonging to the selected torrent when explicitly requested.
-  Never use real user downloads or production Application Support state in tests.
+- Cancel obsolete searches and discard stale responses. Do not clone the entire library or
+  file list on each frame.
+- Keep saved JSON fields compatible, including serde defaults. Write atomically, preserve
+  unreadable originals, and retain per-torrent destinations and metadata.
+- Paused torrents, restart recovery, multi-file parent folders, legacy session import, and
+  removal with or without files are supported contracts, not dead code.
+- Delete only files belonging to the selected torrent, and only when explicitly requested.
 - Return actionable errors for external data, I/O, and networking. Do not introduce
-  `unwrap`/`expect` on these paths. An expectation for a literal regex or static
-  invariant must explain that invariant. Avoid silent success on failed writes.
-- Preserve native file picking, text clipboard, file opening/reveal, shortcuts,
-  both themes, small-window scrolling, accessible labels, and disabled controls.
-  Do not remove font fallbacks or accessibility to reduce binary size.
+  `unwrap` or `expect` on these paths. An expectation for a literal regex or static invariant
+  must explain that invariant. Never report success for a failed write.
+- Preserve native file picking, text clipboard, file opening and reveal, shortcuts, both
+  themes, small-window scrolling, accessible labels, and disabled controls. Do not remove
+  font fallbacks or accessibility to reduce binary size.
 
 ## Dependencies and builds
 
-Prefer the standard library and existing crates. Add dependencies only for a
-concrete need, enable only required features, and commit `Cargo.lock`. Inspect
-`cargo tree -e features` before claiming a feature is removed: transitive crates
-may still enable it. Do not upgrade unrelated dependencies during a refactor.
+- Prefer the standard library and existing crates. Add a dependency only for a concrete need,
+  enable only required features, and commit `Cargo.lock`. Do not upgrade unrelated ones.
+- Inspect `cargo tree -e features` before claiming a feature is removed. Transitive crates
+  may still enable it.
+- The icon embedded in the binary and the bundle icon must match.
+- For build changes, measure optimized executable and ZIP sizes before and after with the
+  same toolchain, architecture, and a clean bundle. Report size savings separately from
+  unmeasured performance claims. Keep panic cleanup.
+- Build outputs, local tools, test sessions, logs, and downloads stay ignored.
 
-Keep application runtime code in Rust. `scripts/make-icon.swift` generates build
-assets only. `scripts/build-macos.sh` packages and verifies an ad hoc signed bundle;
-the icon embedded in the binary and the bundle icon must match.
+## Verify
 
-Measure optimized executable and ZIP sizes before and after build changes using
-the same toolchain/architecture and a clean bundle. Keep panic cleanup and existing
-capabilities; report size savings separately from unmeasured performance claims.
-Build outputs, local tools, test sessions, logs, and downloads stay ignored.
-
-## Verification and handoff
-
-Run from the repository root (the wrapper uses `.tools/` if installed):
+Run from the repository root. The wrapper uses `.tools/` if it is installed.
 
 ```sh
 ./scripts/cargo.sh fmt --all -- --check
@@ -84,15 +69,30 @@ Run from the repository root (the wrapper uses `.tools/` if installed):
 ./scripts/build-macos.sh release
 ```
 
-Omit `--offline` when dependencies must first be fetched. Engine tests need local
-TCP access; sandbox network failures are not evidence of a product regression.
-For search changes, also run the HTTP fixtures documented in
-`postman/simulations/discovery.context.md`, including provider failures and malformed input. Add focused tests for behavior changed or
-new risks; avoid tests that merely repeat implementation. For UI changes inspect
-the relevant views in an isolated `TORRENT_DATA_DIR`, including small windows and
-both themes when relevant. Do not interrupt an app session the user is using.
+- Omit `--offline` when dependencies must first be fetched. On Windows, use the commands in
+  [docs/windows.md](docs/windows.md).
+- Engine tests need local TCP access. Sandbox network failures are not evidence of a product
+  regression.
+- Add focused tests for changed behavior and new risks. Avoid tests that repeat the
+  implementation.
+- **Search changes:** also run the
+  [HTTP fixtures](postman/simulations/discovery.context.md), including provider failures and
+  malformed input.
+- **UI changes:** inspect the affected views at normal and minimum window size, in both themes
+  when relevant.
+- Never use real downloads or the production data folder in tests. Run the app with an
+  isolated session, and do not interrupt one the user is using:
 
-Review the diff for unrelated changes and secrets, document measured results and
-limitations, and commit on the feature branch. Push that branch when authorized;
-never force-push, merge to `main`, publish a release, or modify user data as an
-incidental cleanup step. User instructions take precedence over this file.
+  ```sh
+  TORRENT_DATA_DIR="$(mktemp -d)" ./scripts/cargo.sh run
+  ```
+
+  Then set a temporary download folder in Preferences before adding a torrent.
+  `TORRENT_DATA_DIR` does not isolate downloads.
+
+## Hand off
+
+- Work on a feature branch. Do not commit or push directly to `main`.
+- Review the diff for unrelated changes and secrets. Document measured results and limitations.
+- Push the branch when authorized. Never force-push, merge to `main`, publish a release, or
+  modify user data as an incidental cleanup step.

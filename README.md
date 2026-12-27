@@ -1,148 +1,86 @@
-# Torrent Desktop
+<div align="center">
 
-A standalone macOS and Windows torrent client built with Rust, egui, and librqbit. No browser or Node.js runtime required.
-It is part of the Pirate Signal suite and shares its look.
+<img src="native/assets/Torrent.iconset/icon_128x128@2x.png" width="112" alt="Pirate magnet logo">
 
-## Features
+# Pirate Signal Torrent
 
-- Add magnet links, infohashes, or `.torrent` files, including drag and drop.
-- Download, seed, pause, resume, and manage files with session recovery.
-- Search Pirate Bay, YTS, TV shows, and FitGirl. TV searches use EZTV, or Pirate Bay's
-  TV categories when EZTV is unavailable.
-- View transfer statistics, filter your library, and switch between dark and light themes.
+**Find it, download it, and watch it before it finishes.**<br>
+The native torrent client of the [Pirate Signal](https://github.com/korebhaumik/pirate-signal) suite, for macOS and Windows.
 
-## Watch while downloading
+[Download](../../releases) ·
+[Build](#build-from-source) ·
+[Playback guide](docs/playback.md) ·
+[Architecture](ARCHITECTURE.md) ·
+[Design](DESIGN.md)
 
-Choose **Stream** on a video search result or in its details. This adds the
-torrent to your library or reuses an existing download. A single video starts
-automatically. For a season or a pack, choose **Play** beside the episode you
-want. You can also open torrent details and choose **Stream** beside a video
-under Files. Resume paused downloads first.
+<img src="docs/screenshots/library.webp" width="900" alt="Library with downloading, seeding, and paused torrents">
 
-Video plays inside Torrent Desktop. The app bundles its own decoders on macOS
-and Windows, so no separate player or codec pack is needed:
+</div>
 
-- **Files:** MKV, WebM, MP4, MOV, AVI, WMV, TS, M2TS, and MPEG.
-- **Video:** H.264, HEVC, AV1, VP9, VP8, MPEG-1/2/4 (including Xvid and DivX),
-  WMV, VC-1, and Theora, with 10-bit color. HDR10 and HLG are converted to
-  standard brightness. H.264, HEVC, and VP9 use video hardware
-  when the Mac or PC supports it.
-- **Audio:** AAC, AC-3, E-AC-3, DTS, TrueHD, FLAC, ALAC, Opus, Vorbis, MP3, WMA,
-  and PCM, mixed to stereo.
+## Watch while it downloads
 
-The player uses the file's default audio track and does not show subtitles yet.
-Dolby Vision files without an HDR10 layer play with wrong colors.
+Press **Stream** and the built-in player starts while the rest arrives. It plays MKV, MP4,
+HEVC, AV1, DTS, and more without a codec pack.
 
-If a file cannot be decoded, you can opt to open the same stream in an installed
-external player.
+<img src="docs/screenshots/player.webp" width="900" alt="Built-in player showing the buffered range and download speed">
 
-**Red** on the seek bar shows elapsed video. **Green** marks time ranges
-loaded by the player, including separate ranges after a seek. The buffered
-seconds count stops at the first gap ahead of the playhead. Click or drag
-to seek. Press **Space** to pause or resume, **← / →** to jump 10 seconds,
-**M** to mute and **F** for fullscreen. **Esc** leaves fullscreen or returns
-to the library. Fullscreen shows only the video; move the mouse or
-press **Tab** to bring the controls back for two seconds. Playback continues in the background until you close the player
-with **×**. Select the play icon in the stream monitor to return to the video.
+## Search in one place
 
-The player receives a temporary, file-specific localhost URL. Torrent Desktop
-starts with a speed-dependent target of 4–64 MiB of contiguous verified video,
-limited to the file size. During playback it adjusts read-ahead every second,
-aiming for roughly 60–120 seconds (32–256 MiB) ahead of the player's requests.
-A speed drop increases the target quickly. Sustained recovery reduces it gradually.
-The reserve uses downloaded pieces on disk.
+Look through Pirate Bay, YTS, TV shows, and FitGirl together, ranked by how well they match.
 
-The library stream monitor shows the same buffered seconds as the built-in
-player. During startup or external playback it estimates seconds from contiguous
-verified pieces in the read-ahead window. The bar tracks the reserve target.
-Choose **Float** for a compact always-on-top window, **Dock** to return it,
-or **Stop stream** to disconnect the player and keep downloading.
+<img src="docs/screenshots/discover.webp" width="900" alt="Search results from several indexes">
 
-**Speed sufficient** means the torrent is downloading at least 25% faster than
-estimated demand. **Little headroom** means it currently keeps up with less margin.
-**Too slow** means it falls short. The built-in player uses the file size and duration
-to estimate average demand. During startup, for MP4 and MOV with a readable movie
-header in the first 4 KiB the app uses duration to estimate average bitrate.
-Otherwise it assumes an hour of video and refines the estimate using the player's
-read rate. Seeking starts a new read window. Other files in the torrent can
-contribute to the speed estimate, and missing pieces can still cause stalls.
+## Dark or light
 
-The entire torrent continues downloading, including other episodes,
-even after you close the player or cancel startup. Starting another stream,
-pausing or removing the torrent, or quitting Torrent Desktop ends the stream.
-The temporary URL stays active while the stream is open, including during pauses.
+<img src="docs/screenshots/library-light.webp" width="900" alt="Library in the light theme">
 
-## Build and run
+## Also in the box
 
-### macOS (Apple Silicon)
+- Magnet links, infohashes, and `.torrent` files, with drag and drop.
+- Downloads and seeds resume where they left off after a restart.
+- A floating stream monitor that shows whether your speed can keep up.
+- Written in Rust. No browser engine or Node.js.
 
-Requires macOS, Rust, Xcode's command line tools, Python 3.10 or later, and
-[Ninja](https://ninja-build.org) (`brew install ninja`). The first build downloads
-and compiles a trimmed [FFmpeg](https://ffmpeg.org) and
-[dav1d](https://www.videolan.org/projects/dav1d.html), which takes a few minutes.
-The result is kept in `.tools/ffmpeg` until `scripts/build-ffmpeg.sh` changes.
+## Get it
+
+Download the ZIP for macOS (Apple Silicon) or Windows 10/11 (x64) from
+[Releases](../../releases). The builds are not notarized
+or signed by a known publisher, so your system may ask you to confirm the first launch.
+Releases can be older than `main`; build from source for the newest features.
+
+## Build from source
+
+**macOS** needs [Rust](https://rustup.rs), Xcode's command line tools, Python 3.10 or later, and Ninja.
 
 ```sh
+brew install ninja
 ./scripts/build-macos.sh release
 open dist/Torrent.app
 ```
 
-The current build targets Apple Silicon. The app is locally signed, but not notarized.
-
-### Windows (x64)
-
-Build on Windows with Rust's `x86_64-pc-windows-msvc` toolchain and Visual Studio
-Build Tools with **Desktop development with C++** (including the Windows SDK).
-The video player and TLS dependencies also need:
-
-- [NASM](https://www.nasm.us/) and Python 3.10 or later on `PATH`.
-- [LLVM](https://releases.llvm.org) for the FFmpeg bindings (`winget install LLVM.LLVM`).
-- [MSYS2](https://www.msys2.org) in `C:\msys64`, or set `MSYS2_ROOT`. In its shell,
-  run `pacman -S make diffutils`.
-
-The first build compiles FFmpeg, dav1d, and zlib into `.tools/ffmpeg`, which takes
-several minutes. From the repository root in PowerShell (check `nasm -v` first):
+**Windows** needs a few more tools. Install the
+[prerequisites](docs/windows.md#build-and-distribute), then run this in PowerShell:
 
 ```powershell
-rustup target add x86_64-pc-windows-msvc
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-windows.ps1 release
 ```
 
-This produces `dist/Torrent-2.1.0-windows-x64.zip` and its `.zip.sha256` checksum.
-Extract the ZIP and run `Torrent.exe` on Windows 10/11 x64. The executable embeds
-its icon and version information and links the C runtime statically. No installer
-or separate Visual C++ runtime is required. The Windows build is currently unsigned.
-
-The [desktop workflow](.github/workflows/build.yml) tests and packages Windows x64
-and macOS Apple Silicon on pushes to `main`/`codex/**`, pull requests, or a manual
-run. Download the ZIPs and checksums from the workflow's artifacts. This workflow
-does not publish releases. See [Windows release checks](docs/windows.md) before
-distributing a build.
+The first build also compiles the video decoders, which takes several minutes.
 
 ## Shortcuts
 
-**⌘K** Add torrent · **⌘O** Choose file · **⌘F** Search · **⌘,** Preferences · **⌘Return** Submit · **Esc** Close
+| Keys | Action |
+| --- | --- |
+| **⌘K** | Add a torrent |
+| **⌘O** | Choose a `.torrent` file |
+| **⌘F** | Search or filter |
+| **⌘,** | Preferences |
+| **Space**, **← / →**, **M**, **F** | Pause, skip 10 seconds, mute, and fullscreen in the player |
 
-On Windows, use **Ctrl** in place of **⌘**. Shortcut labels adapt automatically.
+Use **Ctrl** instead of **⌘** on Windows. Downloads go to `Downloads/Torrent` unless you change
+the folder in Preferences.
 
-## Storage
+## Contributing
 
-Downloads default to `~/Downloads/Torrent`; change the folder in Preferences.
-Settings and session data live in `~/Library/Application Support/Torrent-Desktop/`.
-On Windows they live in `%LOCALAPPDATA%\Torrent Desktop\data\`.
-Preferences also supports importing a legacy WebTorrent `.state.json` session.
-
-## Development
-
-```sh
-./scripts/cargo.sh run
-./scripts/cargo.sh test -- --test-threads=1
-```
-
-On Windows run `.\scripts\build-ffmpeg.ps1` once, then use `cargo run` and
-`cargo test --locked -- --test-threads=1` directly.
-Set `TORRENT_DATA_DIR` to an isolated folder when testing the UI on either platform.
-
-See [AGENTS.md](AGENTS.md) for architecture and contribution guidelines,
-[search verification](postman/simulations/discovery.context.md) for HTTP checks,
-and the [optimization report](docs/optimization.md) for measurements and regression coverage.
+Start with [AGENTS.md](AGENTS.md) for working rules and checks, then
+[ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).

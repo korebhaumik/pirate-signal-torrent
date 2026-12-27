@@ -11,8 +11,15 @@ Install stable Rust, Visual Studio C++ Build Tools with the Windows SDK, and
 [NASM](https://www.nasm.us/). Add NASM's installation directory (normally
 `C:\Program Files\NASM`) to `PATH` and restart PowerShell. The TLS dependency
 `aws-lc-sys` compiles x64 assembly with NASM in both debug and release builds.
-The video player also needs Python 3.10 or later, LLVM, and MSYS2 with `make` and
-`diffutils`, as listed in the README. `build-ffmpeg.ps1` compiles its libraries once.
+The video player also needs:
+
+- Python 3.10 or later on `PATH`.
+- [LLVM](https://releases.llvm.org) for the FFmpeg bindings (`winget install LLVM.LLVM`).
+- [MSYS2](https://www.msys2.org) in `C:\msys64`, or set `MSYS2_ROOT`. In its shell, run
+  `pacman -S make diffutils`.
+
+`build-ffmpeg.ps1` compiles FFmpeg, dav1d, and zlib into `.tools/ffmpeg`. This takes
+several minutes and is repeated only when `build-ffmpeg.sh` changes.
 From the repository root in PowerShell:
 
 ```powershell
