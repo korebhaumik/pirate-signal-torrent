@@ -1,8 +1,4 @@
-<div align="center">
-
-<img src="native/assets/Torrent.iconset/icon_128x128@2x.png" width="112" alt="Pirate magnet logo">
-
-# Pirate Signal Torrent
+# <img src="docs/media/logo.png" width="40" height="40" align="top" alt=""> Pirate Signal Torrent
 
 **Find it, download it, and watch it before it finishes.**<br>
 The native torrent client of the [Pirate Signal](https://github.com/korebhaumik/pirate-signal) suite, for macOS and Windows.
@@ -15,8 +11,6 @@ The native torrent client of the [Pirate Signal](https://github.com/korebhaumik/
 
 <picture><img src="docs/media/torrent-demo.webp" width="900" alt="Animated demo: one search across Pirate Bay, YTS, TV shows, and FitGirl, then each index on its own, streaming a film while it downloads, checking that the speed keeps up, adding a magnet link and a torrent file, filtering the library, resuming after a restart, and switching between dark and light"></picture>
 
-</div>
-
 ## Watch while it downloads
 
 Press **Stream** and the built-in player starts while the rest arrives. It plays MKV, MP4,
@@ -28,19 +22,12 @@ HEVC, AV1, DTS, and more without a codec pack.
 
 Look through Pirate Bay, YTS, TV shows, and FitGirl together, ranked by how well they match.
 
-<img src="docs/screenshots/discover.webp" width="900" alt="Search results from several indexes">
-
-## Dark or light
-
-<img src="docs/screenshots/library.webp" width="900" alt="Library with downloading, seeding, and paused torrents">
-
-<img src="docs/screenshots/library-light.webp" width="900" alt="Library in the light theme">
-
 ## Also in the box
 
 - Magnet links, infohashes, and `.torrent` files, with drag and drop.
 - Downloads and seeds resume where they left off after a restart.
 - A floating stream monitor that shows whether your speed can keep up.
+- Dark and light themes.
 - Written in Rust. No browser engine or Node.js.
 
 ## Get it
