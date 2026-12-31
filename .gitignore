@@ -9,3 +9,4 @@ downloads/
 /dist/
 /backups/
 *.ndjson
+/demo/
