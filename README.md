@@ -13,7 +13,7 @@ The native torrent client of the [Pirate Signal](https://github.com/korebhaumik/
 [Architecture](ARCHITECTURE.md) ·
 [Design](DESIGN.md)
 
-<img src="docs/screenshots/library.webp" width="900" alt="Library with downloading, seeding, and paused torrents">
+<picture><img src="docs/media/torrent-demo.webp" width="900" alt="Animated demo: one search across Pirate Bay, YTS, TV shows, and FitGirl, then each index on its own, streaming a film while it downloads, checking that the speed keeps up, adding a magnet link and a torrent file, filtering the library, resuming after a restart, and switching between dark and light"></picture>
 
 </div>
 
@@ -31,6 +31,8 @@ Look through Pirate Bay, YTS, TV shows, and FitGirl together, ranked by how well
 <img src="docs/screenshots/discover.webp" width="900" alt="Search results from several indexes">
 
 ## Dark or light
+
+<img src="docs/screenshots/library.webp" width="900" alt="Library with downloading, seeding, and paused torrents">
 
 <img src="docs/screenshots/library-light.webp" width="900" alt="Library in the light theme">
 
